@@ -25,6 +25,8 @@ import java.util.List;
 @RestController
 @RequestMapping("/v1")
 public class LeaderboardController {
+    private static final int MAX_LIMIT = 100;
+
     private final LeaderboardService leaderboardService;
 
     public LeaderboardController(LeaderboardService leaderboardService) {
@@ -58,8 +60,8 @@ public class LeaderboardController {
 
     @GetMapping("/scores")
     public ResponseEntity<TopScoresResponse> getTopScores(@RequestParam(value = "limit", defaultValue = "10") int limit) {
-        if (limit < 1) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "limit must be at least 1");
+        if (limit < 1 || limit > MAX_LIMIT) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "limit must be between 1 and " + MAX_LIMIT);
         }
 
         List<UserScore> scores = leaderboardService.getTopN(limit);

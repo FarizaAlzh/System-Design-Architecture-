@@ -1,22 +1,15 @@
-// SIS #3: write load, POST /v1/scores at a constant arrival rate (default 5000 RPS, SIS #1).
+// Write load: POST /v1/scores, default 5000 RPS.
 import http from 'k6/http';
 import { Counter } from 'k6/metrics';
 import { BASE_URL, DURATION, intEnv, randomUser } from './common.js';
 
-const RATE = intEnv('RATE', 5000); // step 10 uses -e RATE=15000
+const RATE = intEnv('RATE', 5000);
 
-// VU sizing (Little's law): VUs needed = rate * response time.
-//   preAllocatedVUs 500  -> enough for 5000 RPS while responses take <= 100 ms.
-//   maxVUs 1500          -> enough for 5000 RPS while responses take <= 300 ms.
-// When the system answers slower than that, k6 runs out of VUs and counts dropped_iterations:
-// the target rate is not reached, and that IS the result to record (not a k6 problem).
-// The cap is deliberate: k6 runs on the same Mac as the app (D10), and thousands of extra VUs
-// would take CPU and memory from the app and distort the measurement.
-// Override: -e PRE_VUS=... -e MAX_VUS=...
+// VUs = rate * response time: 500 VUs cover 5000 RPS up to 100 ms, 1500 up to 300 ms.
+// If responses are slower, k6 reports dropped_iterations.
 const PRE_VUS = intEnv('PRE_VUS', 500);
 const MAX_VUS = intEnv('MAX_VUS', 1500);
 
-// Failed responses (status != 200), tagged by status code.
 const writeErrors = new Counter('write_errors');
 
 export const options = {
@@ -30,8 +23,7 @@ export const options = {
             maxVUs: MAX_VUS,
         },
     },
-    summaryTrendStats: ['avg', 'p(95)', 'p(99)'],
-    // No thresholds on purpose: the run only measures.
+    summaryTrendStats: ['avg', 'p(50)', 'p(95)', 'p(99)'],
 };
 
 const PARAMS_BASE = { 'Content-Type': 'application/json' };

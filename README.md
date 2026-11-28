@@ -22,7 +22,7 @@ Both ways use the same code inside. Points added with one way are seen with the 
 
 - `POST /v1/scores` adds points. Body: `{"user_id": "mary", "points": 5}`.
   You must send a header `Idempotency-Key` with a unique text.
-- `GET /v1/scores?limit=10` shows the top players.
+- `GET /v1/scores?limit=10` shows the top players (limit from 1 to 100).
 - `GET /v1/scores/{user_id}` shows one player's score and rank.
 
 ### gRPC (port 9090)
@@ -78,21 +78,41 @@ mvn clean test
 | Test class | What it checks |
 |---|---|
 | InMemoryLeaderboardServiceTest (3 tests) | Same key adds points once, tied players get the same rank, top list is sorted |
-| LeaderboardGrpcServiceTest (5 tests) | Repeated key over gRPC adds points once, bad points give INVALID_ARGUMENT, empty key gives INVALID_ARGUMENT, unknown user gives NOT_FOUND, limit 0 gives INVALID_ARGUMENT |
+| LeaderboardGrpcServiceTest (6 tests) | Repeated key over gRPC adds points once, bad points give INVALID_ARGUMENT, empty key gives INVALID_ARGUMENT, unknown user gives NOT_FOUND, limit 0 and limit 101 give INVALID_ARGUMENT |
 | PayloadSizeTest (1 test) | Size of the same message in protobuf and JSON |
 
-The last full run passed: 9 tests, 0 failures, 0 errors.
+Expected result: 10 tests, 0 failures, 0 errors.
 
 Client retry and timeout logic is not covered by automatic tests. I checked the idempotency through gRPC manually with grpcurl.
 
+## Storage
+
+The storage is chosen with `leaderboard.storage` in `application.yml`:
+- `memory` (default): data in memory, lost after restart.
+- `jdbc`: PostgreSQL.
+
+Run with PostgreSQL:
+
+```
+docker compose up -d
+docker compose exec -T postgres psql -U lb -d leaderboard < sql/01_schema.sql
+docker compose exec -T postgres psql -U lb -d leaderboard -v rows=1000000 < sql/02_seed.sql
+mvn spring-boot:run -Dspring-boot.run.arguments=--leaderboard.storage=jdbc
+```
+
 ## Limits of this version
 
-- The data is stored in memory. When the app stops, all data is lost.
-- The service does not use a real database or Redis yet.
 - Players are identified only by `user_id`. A display name is not stored.
-- To find a rank, the code checks all players. This is slow for many players.
-- The keys are never deleted, so the memory grows over time.
-- The code uses `synchronized`, so only one change happens at a time.
+- Idempotency keys are kept in memory, are never deleted and are lost after a restart.
+- In-memory storage uses `synchronized`, so only one change happens at a time.
+- The PostgreSQL version is the baseline for SIS #3: no index on `score`,
+  the rank is a `count(*)` over the whole table, and the update is
+  read-modify-write (two parallel updates of one player can lose points).
+
+## SIS #3: database tuning
+
+Baseline results (1M players, PostgreSQL 16 in Docker, k6 on the same Mac)
+are in `docs/sis3/01-baseline/`.
 
 ## Speed test results
 

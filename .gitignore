@@ -38,7 +38,7 @@ build/
 ### Mac OS ###
 .DS_Store
 
-### SIS #3: generated data (re-create with scripts/k6/export_users.sh and pg_dump) ###
+### Generated data ###
 scripts/k6/users*.csv
 docs/sis3/**/*.dump
 docs/sis3/**/*.log

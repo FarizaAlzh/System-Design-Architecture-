@@ -9,7 +9,7 @@ import java.util.Random;
 import java.util.concurrent.TimeUnit;
 
 public class LeaderboardGrpcClient implements AutoCloseable {
-    private static final int DEADLINE_MILLIS = 2000; // Temporary: to be tuned by measurements.
+    private static final int DEADLINE_MILLIS = 2000;
     private static final int MAX_RETRIES = 3;
     private static final int BASE_BACKOFF_MILLIS = 100;
     private static final Random RANDOM = new Random();
@@ -24,8 +24,7 @@ public class LeaderboardGrpcClient implements AutoCloseable {
         this.blockingStub = LeaderboardGrpc.newBlockingStub(channel);
     }
 
-    // updateScore is safe to retry only because the request carries an idempotency key.
-    // The caller must send the SAME key on every retry; a new key would add points twice.
+    // Retry is safe only with the same idempotency key.
     public UserScoreReply updateScore(String userId, int points, String idempotencyKey) {
         UpdateScoreRequest request = UpdateScoreRequest.newBuilder()
                 .setUserId(userId)
@@ -38,7 +37,6 @@ public class LeaderboardGrpcClient implements AutoCloseable {
                 .updateScore(request));
     }
 
-    // Read-only call: retrying is safe because it does not change any data.
     public TopScoresReply getTopScores(int limit) {
         TopScoresRequest request = TopScoresRequest.newBuilder()
                 .setLimit(limit)
@@ -49,7 +47,6 @@ public class LeaderboardGrpcClient implements AutoCloseable {
                 .getTopScores(request));
     }
 
-    // Read-only call: retrying is safe because it does not change any data.
     public UserScoreReply getUserScore(String userId) {
         UserScoreRequest request = UserScoreRequest.newBuilder()
                 .setUserId(userId)
@@ -70,8 +67,7 @@ public class LeaderboardGrpcClient implements AutoCloseable {
                 Status.Code code = exception.getStatus().getCode();
                 if ((code == Status.Code.UNAVAILABLE || code == Status.Code.DEADLINE_EXCEEDED) && attempt < MAX_RETRIES) {
                     attempt++;
-                    // Exponential backoff with an added random spread up to BASE_BACKOFF_MILLIS.
-                    // This is NOT full jitter: the random part is small and does not reach the full exponential value.
+                    // Exponential backoff plus small random jitter.
                     long backoffWithJitter = (long) (Math.pow(2, attempt) * BASE_BACKOFF_MILLIS)
                             + RANDOM.nextInt(BASE_BACKOFF_MILLIS + 1);
                     sleepQuietly(backoffWithJitter);

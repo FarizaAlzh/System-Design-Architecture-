@@ -107,4 +107,15 @@ class LeaderboardGrpcServiceTest {
 
         assertEquals(Status.Code.INVALID_ARGUMENT, exception.getStatus().getCode());
     }
+
+    // Checks that a limit above 100 is rejected as INVALID_ARGUMENT.
+    @Test
+    void topScoresWithTooBigLimitReturnsInvalidArgument() {
+        StatusRuntimeException exception = assertThrows(StatusRuntimeException.class, () -> stub.getTopScores(
+                TopScoresRequest.newBuilder()
+                        .setLimit(101)
+                        .build()));
+
+        assertEquals(Status.Code.INVALID_ARGUMENT, exception.getStatus().getCode());
+    }
 }

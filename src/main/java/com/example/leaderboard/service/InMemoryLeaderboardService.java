@@ -1,17 +1,14 @@
 package com.example.leaderboard.service;
 
 import com.example.leaderboard.exception.UserNotFoundException;
-import org.springframework.stereotype.Service;
 
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@Service
 public class InMemoryLeaderboardService implements LeaderboardService {
-    // The public methods are synchronized, so a plain HashMap and HashSet are safe here.
-    // This keeps the in-memory mock simple and easy to explain in class.
+    // All public methods are synchronized, so plain HashMaps are enough.
     private final Map<String, Integer> scoresByUser = new HashMap<>();
     private final Map<String, UserScore> processedIdempotencyKeys = new HashMap<>();
 
@@ -59,8 +56,7 @@ public class InMemoryLeaderboardService implements LeaderboardService {
                 .filter(score -> score > userScore)
                 .count();
 
-        // Rank is 1 + the number of users with a strictly higher score.
-        // If two users have the same score, they share the same rank.
+        // Users with the same score share the same rank.
         return (int) higherScoreCount + 1;
     }
 }

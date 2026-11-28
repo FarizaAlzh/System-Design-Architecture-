@@ -1,0 +1,20 @@
+                                                                  QUERY PLAN                                                                   
+-----------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=16024.17..16024.18 rows=1 width=8) (actual time=55.345..57.006 rows=1 loops=1)
+   Buffers: shared hit=9360
+   ->  Gather  (cost=16023.96..16024.17 rows=2 width=8) (actual time=55.263..57.002 rows=3 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=9360
+         ->  Partial Aggregate  (cost=15023.96..15023.97 rows=1 width=8) (actual time=53.195..53.195 rows=1 loops=3)
+               Buffers: shared hit=9360
+               ->  Parallel Seq Scan on leaderboard  (cost=0.00..14568.33 rows=182250 width=0) (actual time=0.044..46.446 rows=145335 loops=3)
+                     Filter: (score > 1)
+                     Rows Removed by Filter: 187998
+                     Buffers: shared hit=9360
+ Planning:
+   Buffers: shared hit=68
+ Planning Time: 0.598 ms
+ Execution Time: 57.124 ms
+(16 rows)
+

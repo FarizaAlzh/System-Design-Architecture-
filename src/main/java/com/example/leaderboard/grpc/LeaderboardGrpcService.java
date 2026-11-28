@@ -9,6 +9,8 @@ import io.grpc.stub.StreamObserver;
 import java.util.List;
 
 public class LeaderboardGrpcService extends LeaderboardGrpc.LeaderboardImplBase {
+    private static final int MAX_LIMIT = 100;
+
     private final LeaderboardService leaderboardService;
 
     public LeaderboardGrpcService(LeaderboardService leaderboardService) {
@@ -41,8 +43,8 @@ public class LeaderboardGrpcService extends LeaderboardGrpc.LeaderboardImplBase 
     @Override
     public void getTopScores(TopScoresRequest request, StreamObserver<TopScoresReply> responseObserver) {
         try {
-            if (request.getLimit() < 1) {
-                throw new IllegalArgumentException("limit must be at least 1");
+            if (request.getLimit() < 1 || request.getLimit() > MAX_LIMIT) {
+                throw new IllegalArgumentException("limit must be between 1 and " + MAX_LIMIT);
             }
 
             List<UserScore> userScores = leaderboardService.getTopN(request.getLimit());
@@ -66,6 +68,10 @@ public class LeaderboardGrpcService extends LeaderboardGrpc.LeaderboardImplBase 
     @Override
     public void getUserScore(UserScoreRequest request, StreamObserver<UserScoreReply> responseObserver) {
         try {
+            if (request.getUserId().isBlank()) {
+                throw new IllegalArgumentException("user_id missing or empty");
+            }
+
             UserScore userScore = leaderboardService.getUserRank(request.getUserId());
             responseObserver.onNext(UserScoreReply.newBuilder()
                     .setUserId(userScore.userId())
@@ -73,6 +79,8 @@ public class LeaderboardGrpcService extends LeaderboardGrpc.LeaderboardImplBase 
                     .setRank(userScore.rank())
                     .build());
             responseObserver.onCompleted();
+        } catch (IllegalArgumentException exception) {
+            responseObserver.onError(Status.INVALID_ARGUMENT.withDescription(exception.getMessage()).asRuntimeException());
         } catch (UserNotFoundException exception) {
             responseObserver.onError(Status.NOT_FOUND.withDescription(exception.getMessage()).asRuntimeException());
         }

@@ -1,4 +1,4 @@
-# SIS #3 step 1, smoke check, leaderboard.storage=jdbc, 2026-11-28 02:20:31 +0500
+# smoke check, leaderboard.storage=jdbc, 2026-11-28 02:20:31 +0500
 # smoke user (new row in leaderboard): 6136007e-f022-4ad0-836a-a725877b69cf
 
 $ curl -X POST http://localhost:8080/v1/scores -H Content-Type: application/json -H Idempotency-Key: smoke-1795814431 -d {"user_id":"6136007e-f022-4ad0-836a-a725877b69cf","points":5}
@@ -22,7 +22,7 @@ $ curl http://localhost:8080/actuator/health
 {"status":"UP"}
 HTTP 200, time_total 0.022116s
 
-# D14: pool metrics available
+# pool metrics
 $ curl http://localhost:8080/actuator/metrics/hikaricp.connections.max
 {"name":"hikaricp.connections.max","description":"Max connections","measurements":[{"statistic":"VALUE","value":10.0}],"availableTags":[{"tag":"pool","values":["HikariPool-1"]}]}
 HTTP 200, time_total 0.024138s
