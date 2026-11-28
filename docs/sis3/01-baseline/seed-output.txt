@@ -1,0 +1,6 @@
+Timing is on.
+INSERT 0 1000000
+Time: 5704.923 ms (00:05.705)
+ANALYZE
+Time: 143.302 ms
+Timing is off.

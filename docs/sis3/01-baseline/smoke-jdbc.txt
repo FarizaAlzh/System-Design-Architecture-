@@ -1,0 +1,40 @@
+# SIS #3 step 1, smoke check, leaderboard.storage=jdbc, 2026-11-28 02:20:31 +0500
+# smoke user (new row in leaderboard): 6136007e-f022-4ad0-836a-a725877b69cf
+
+$ curl -X POST http://localhost:8080/v1/scores -H Content-Type: application/json -H Idempotency-Key: smoke-1795814431 -d {"user_id":"6136007e-f022-4ad0-836a-a725877b69cf","points":5}
+{"score":5,"rank":116382,"user_id":"6136007e-f022-4ad0-836a-a725877b69cf"}
+HTTP 200, time_total 0.427395s
+
+# same Idempotency-Key again: score must not change
+$ curl -X POST http://localhost:8080/v1/scores -H Content-Type: application/json -H Idempotency-Key: smoke-1795814431 -d {"user_id":"6136007e-f022-4ad0-836a-a725877b69cf","points":5}
+{"score":5,"rank":116382,"user_id":"6136007e-f022-4ad0-836a-a725877b69cf"}
+HTTP 200, time_total 0.003054s
+
+$ curl http://localhost:8080/v1/scores/6136007e-f022-4ad0-836a-a725877b69cf
+{"score":5,"rank":116382,"user_id":"6136007e-f022-4ad0-836a-a725877b69cf"}
+HTTP 200, time_total 0.025951s
+
+$ curl http://localhost:8080/v1/scores?limit=10
+{"data":[{"rank":1,"score":82333,"user_id":"921374cb-9973-4710-9818-4a4a67efeff7"},{"rank":2,"score":49418,"user_id":"143e6a46-f8e2-46dc-b6e8-860d53baf3bd"},{"rank":3,"score":43733,"user_id":"1bc042ed-f836-4976-a814-f345c3cc0a46"},{"rank":4,"score":27671,"user_id":"9206af1d-79e6-4ca5-9edb-b232c3964eee"},{"rank":5,"score":21859,"user_id":"a6834551-b6c8-45ed-97b8-fd7af936789d"},{"rank":6,"score":20908,"user_id":"787974b0-81f2-4722-9a8e-68846378b489"},{"rank":7,"score":20264,"user_id":"c21b8ba0-7c82-4f24-a3ca-cc8e7a632efa"},{"rank":8,"score":19864,"user_id":"c0f2443c-cb73-4ecd-ad33-38908fc96bb2"},{"rank":9,"score":19631,"user_id":"ce48be2d-235d-4020-bd16-3036db04b440"},{"rank":10,"score":15017,"user_id":"97d47295-e6ba-47b3-bf0d-a9a25aebb03a"}]}
+HTTP 200, time_total 0.287231s
+
+$ curl http://localhost:8080/actuator/health
+{"status":"UP"}
+HTTP 200, time_total 0.022116s
+
+# D14: pool metrics available
+$ curl http://localhost:8080/actuator/metrics/hikaricp.connections.max
+{"name":"hikaricp.connections.max","description":"Max connections","measurements":[{"statistic":"VALUE","value":10.0}],"availableTags":[{"tag":"pool","values":["HikariPool-1"]}]}
+HTTP 200, time_total 0.024138s
+
+# check in DB
+               user_id                | score 
+--------------------------------------+-------
+ 6136007e-f022-4ad0-836a-a725877b69cf |     5
+(1 row)
+
+  count  
+---------
+ 1000001
+(1 row)
+
