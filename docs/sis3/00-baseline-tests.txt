@@ -1,0 +1,65 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Detecting the operating system and CPU architecture
+[INFO] ------------------------------------------------------------------------
+[INFO] os.detected.name: osx
+[INFO] os.detected.arch: aarch_64
+[INFO] os.detected.bitness: 64
+[INFO] os.detected.version: 26.3
+[INFO] os.detected.version.major: 26
+[INFO] os.detected.version.minor: 3
+[INFO] os.detected.classifier: osx-aarch_64
+[INFO] 
+[INFO] ------------------< com.example:leaderboard-service >-------------------
+[INFO] Building leaderboard-service 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- protobuf:0.6.1:compile (default) @ leaderboard-service ---
+[INFO] Compiling 1 proto file(s) to /Users/fariza/Desktop/back/leaderboard-service/target/generated-sources/protobuf/java
+[INFO] 
+[INFO] --- protobuf:0.6.1:compile-custom (default) @ leaderboard-service ---
+[INFO] Compiling 1 proto file(s) to /Users/fariza/Desktop/back/leaderboard-service/target/generated-sources/protobuf/java
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ leaderboard-service ---
+[INFO] Copying 0 resource from src/main/resources to target/classes
+[INFO] Copying 0 resource from src/main/resources to target/classes
+[INFO] Copying 1 resource from src/main/proto to target/classes
+[INFO] Copying 1 resource from src/main/proto to target/classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ leaderboard-service ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 27 source files with javac [debug parameters release 17] to target/classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ leaderboard-service ---
+[INFO] skip non existing resourceDirectory /Users/fariza/Desktop/back/leaderboard-service/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ leaderboard-service ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 3 source files with javac [debug parameters release 17] to target/test-classes
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ leaderboard-service ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.example.leaderboard.grpc.LeaderboardGrpcServiceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.128 s -- in com.example.leaderboard.grpc.LeaderboardGrpcServiceTest
+[INFO] Running com.example.leaderboard.grpc.PayloadSizeTest
+PROTOBUF_BYTES=9
+JSON_BYTES=31
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.example.leaderboard.grpc.PayloadSizeTest
+[INFO] Running com.example.leaderboard.service.InMemoryLeaderboardServiceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.example.leaderboard.service.InMemoryLeaderboardServiceTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  5.808 s
+[INFO] Finished at: 2026-11-28T01:31:59+05:00
+[INFO] ------------------------------------------------------------------------

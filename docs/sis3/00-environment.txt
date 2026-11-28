@@ -1,0 +1,10 @@
+== Docker ==
+Docker version 29.2.1, build a5c7197
+Docker Compose version v5.1.0
+== k6 ==
+k6 v2.4.0 (commit/devel, go1.27.4, darwin/arm64)
+== Mac ==
+Apple M1
+8589934592
+== Docker memory ==
+ Total Memory: 3.827GiB

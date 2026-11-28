@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/leaderboard
+    username: lb
+    password: lb
+    # HikariCP: maximum-pool-size is NOT set on purpose (Spring default = 10).
+    # This is the baseline; the pool size changes only in SIS #3 step 8.
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics
+
+leaderboard:
+  # memory = InMemoryLeaderboardService (default), jdbc = JdbcLeaderboardService (PostgreSQL)
+  storage: memory
