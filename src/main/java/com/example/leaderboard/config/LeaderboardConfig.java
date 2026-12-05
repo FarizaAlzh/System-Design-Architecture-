@@ -11,10 +11,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.util.Set;
 
-// leaderboard.storage: memory (default) or jdbc
+// leaderboard.storage: memory (default), jdbc (baseline) or optimized (profile "optimized")
 @Configuration
 public class LeaderboardConfig {
-    private static final Set<String> ALLOWED_STORAGE = Set.of("memory", "jdbc");
+    private static final Set<String> ALLOWED_STORAGE = Set.of("memory", "jdbc", "optimized");
 
     public LeaderboardConfig(@Value("${leaderboard.storage:memory}") String storage) {
         if (!ALLOWED_STORAGE.contains(storage)) {

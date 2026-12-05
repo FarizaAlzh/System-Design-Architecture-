@@ -1,0 +1,26 @@
+
+
+  █ TOTAL RESULTS 
+
+    CUSTOM
+    write_errors...................: 175    2.916577/s
+
+    HTTP
+    http_req_duration..............: avg=55.23ms p(50)=1.62ms p(95)=319.62ms p(99)=749.08ms
+      { expected_response:true }...: avg=55.26ms p(50)=1.63ms p(95)=319.75ms p(99)=749.13ms
+    http_req_failed................: 0.06%  175 out of 280318
+    http_reqs......................: 280318 4671.822619/s
+
+    EXECUTION
+    dropped_iterations.............: 19683  328.039885/s
+    iteration_duration.............: avg=55.59ms p(50)=1.71ms p(95)=322.33ms p(99)=749.53ms
+    iterations.....................: 280318 4671.822619/s
+    vus............................: 3      min=1             max=1500
+    vus_max........................: 1500   min=598           max=1500
+
+    NETWORK
+    data_received..................: 56 MB  929 kB/s
+    data_sent......................: 70 MB  1.2 MB/s
+
+
+

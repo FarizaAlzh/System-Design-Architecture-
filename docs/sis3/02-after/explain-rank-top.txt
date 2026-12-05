@@ -1,0 +1,44 @@
+                                                                                    QUERY PLAN                                                                                     
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=147.21..147.22 rows=1 width=8) (actual time=4.476..4.478 rows=1 loops=1)
+   Buffers: shared hit=193
+   ->  Append  (cost=0.42..146.70 rows=204 width=0) (actual time=0.013..4.444 rows=220 loops=1)
+         Buffers: shared hit=193
+         ->  Index Only Scan using leaderboard_p0_score_user_id_idx on leaderboard_p0 leaderboard_1  (cost=0.42..17.31 rows=19 width=0) (actual time=0.013..0.569 rows=27 loops=1)
+               Index Cond: (score > 1000)
+               Heap Fetches: 20
+               Buffers: shared hit=24
+         ->  Index Only Scan using leaderboard_p1_score_user_id_idx on leaderboard_p1 leaderboard_2  (cost=0.42..11.39 rows=31 width=0) (actual time=0.111..1.013 rows=39 loops=1)
+               Index Cond: (score > 1000)
+               Heap Fetches: 32
+               Buffers: shared hit=35
+         ->  Index Only Scan using leaderboard_p2_score_user_id_idx on leaderboard_p2 leaderboard_3  (cost=0.42..13.27 rows=23 width=0) (actual time=0.061..0.464 rows=22 loops=1)
+               Index Cond: (score > 1000)
+               Heap Fetches: 15
+               Buffers: shared hit=19
+         ->  Index Only Scan using leaderboard_p3_score_user_id_idx on leaderboard_p3 leaderboard_4  (cost=0.42..22.80 rows=33 width=0) (actual time=0.083..0.520 rows=24 loops=1)
+               Index Cond: (score > 1000)
+               Heap Fetches: 21
+               Buffers: shared hit=25
+         ->  Index Only Scan using leaderboard_p4_score_user_id_idx on leaderboard_p4 leaderboard_5  (cost=0.42..17.39 rows=21 width=0) (actual time=0.032..0.420 rows=23 loops=1)
+               Index Cond: (score > 1000)
+               Heap Fetches: 17
+               Buffers: shared hit=21
+         ->  Index Only Scan using leaderboard_p5_score_user_id_idx on leaderboard_p5 leaderboard_6  (cost=0.42..11.02 rows=12 width=0) (actual time=0.023..0.419 rows=23 loops=1)
+               Index Cond: (score > 1000)
+               Heap Fetches: 15
+               Buffers: shared hit=19
+         ->  Index Only Scan using leaderboard_p6_score_user_id_idx on leaderboard_p6 leaderboard_7  (cost=0.42..24.69 rows=30 width=0) (actual time=0.102..0.478 rows=27 loops=1)
+               Index Cond: (score > 1000)
+               Heap Fetches: 16
+               Buffers: shared hit=20
+         ->  Index Only Scan using leaderboard_p7_score_user_id_idx on leaderboard_p7 leaderboard_8  (cost=0.42..27.81 rows=35 width=0) (actual time=0.073..0.527 rows=35 loops=1)
+               Index Cond: (score > 1000)
+               Heap Fetches: 26
+               Buffers: shared hit=30
+ Planning:
+   Buffers: shared hit=490
+ Planning Time: 2.688 ms
+ Execution Time: 4.570 ms
+(40 rows)
+

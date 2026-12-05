@@ -1,0 +1,11 @@
+                                                                   QUERY PLAN                                                                   
+------------------------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using leaderboard_p0_pkey on leaderboard_p0 leaderboard  (cost=0.42..2.64 rows=1 width=4) (actual time=0.109..0.110 rows=1 loops=1)
+   Index Cond: ((user_id)::text = '5c967666-39db-4929-ba56-37079c430e18'::text)
+   Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=206
+ Planning Time: 0.822 ms
+ Execution Time: 0.150 ms
+(7 rows)
+

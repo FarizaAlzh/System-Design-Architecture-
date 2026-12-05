@@ -1,0 +1,27 @@
+# Run with --spring.profiles.active=optimized
+
+spring:
+  datasource:
+    hikari:
+      pool-name: primary
+      maximum-pool-size: 20
+      minimum-idle: 20
+      connection-timeout: 2000
+
+leaderboard:
+  storage: optimized
+  rank-refresh-ms: 5000
+  write-batch:
+    threads: 4
+    max-size: 500
+    queue-capacity: 50000
+  replica:
+    url: jdbc:postgresql://localhost:5433/leaderboard
+    username: lb
+    password: lb
+    hikari:
+      pool-name: replica
+      maximum-pool-size: 20
+      minimum-idle: 20
+      connection-timeout: 2000
+      read-only: true
