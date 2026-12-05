@@ -8,16 +8,70 @@ services:
       POSTGRES_DB: leaderboard
       POSTGRES_USER: lb
       POSTGRES_PASSWORD: lb
+    command:
+      - postgres
+      - -c
+      - shared_buffers=384MB
+      - -c
+      - effective_cache_size=1GB
+      - -c
+      - work_mem=8MB
+      - -c
+      - maintenance_work_mem=128MB
+      - -c
+      - random_page_cost=1.1
+      - -c
+      - synchronous_commit=off
+      - -c
+      - max_wal_size=2GB
+      - -c
+      - checkpoint_timeout=15min
+      - -c
+      - autovacuum_naptime=10s
+      - -c
+      - autovacuum_vacuum_scale_factor=0.02
+      - -c
+      - autovacuum_analyze_scale_factor=0.02
+      - -c
+      - wal_level=replica
+      - -c
+      - max_wal_senders=5
+      - -c
+      - wal_keep_size=512MB
     mem_limit: 1.5g
     cpus: "2.0"
     volumes:
       - pgdata:/var/lib/postgresql/data
+      - ./docker/primary-init.sh:/docker-entrypoint-initdb.d/10-replication.sh:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U lb -d leaderboard"]
+      test: ["CMD-SHELL", "pg_isready -h localhost -U lb -d leaderboard"]
       interval: 5s
       timeout: 3s
       retries: 10
       start_period: 10s
 
+  postgres-replica:
+    image: postgres:16
+    container_name: leaderboard-replica
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "5433:5432"
+    user: postgres
+    entrypoint: ["bash", "/replica-entrypoint.sh"]
+    mem_limit: 1g
+    cpus: "2.0"
+    volumes:
+      - replica-data:/var/lib/postgresql/data
+      - ./docker/replica-entrypoint.sh:/replica-entrypoint.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h localhost -U lb -d leaderboard"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
+
 volumes:
   pgdata:
+  replica-data:

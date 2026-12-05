@@ -1,20 +1,20 @@
-                                                                  QUERY PLAN                                                                   
------------------------------------------------------------------------------------------------------------------------------------------------
- Finalize Aggregate  (cost=16024.17..16024.18 rows=1 width=8) (actual time=55.345..57.006 rows=1 loops=1)
-   Buffers: shared hit=9360
-   ->  Gather  (cost=16023.96..16024.17 rows=2 width=8) (actual time=55.263..57.002 rows=3 loops=1)
+                                                                 QUERY PLAN                                                                  
+---------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=15786.70..15786.71 rows=1 width=8) (actual time=45.477..47.369 rows=1 loops=1)
+   Buffers: shared hit=9373
+   ->  Gather  (cost=15786.48..15786.69 rows=2 width=8) (actual time=45.355..47.362 rows=3 loops=1)
          Workers Planned: 2
          Workers Launched: 2
-         Buffers: shared hit=9360
-         ->  Partial Aggregate  (cost=15023.96..15023.97 rows=1 width=8) (actual time=53.195..53.195 rows=1 loops=3)
-               Buffers: shared hit=9360
-               ->  Parallel Seq Scan on leaderboard  (cost=0.00..14568.33 rows=182250 width=0) (actual time=0.044..46.446 rows=145335 loops=3)
-                     Filter: (score > 1)
-                     Rows Removed by Filter: 187998
-                     Buffers: shared hit=9360
+         Buffers: shared hit=9373
+         ->  Partial Aggregate  (cost=14786.48..14786.49 rows=1 width=8) (actual time=42.945..42.946 rows=1 loops=3)
+               Buffers: shared hit=9373
+               ->  Parallel Seq Scan on leaderboard  (cost=0.00..14588.57 rows=79165 width=0) (actual time=0.040..40.456 rows=63343 loops=3)
+                     Filter: (score > 3)
+                     Rows Removed by Filter: 269990
+                     Buffers: shared hit=9373
  Planning:
    Buffers: shared hit=68
- Planning Time: 0.598 ms
- Execution Time: 57.124 ms
+ Planning Time: 0.916 ms
+ Execution Time: 47.566 ms
 (16 rows)
 

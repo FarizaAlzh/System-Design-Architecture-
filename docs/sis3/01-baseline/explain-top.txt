@@ -1,0 +1,22 @@
+                                                                   QUERY PLAN                                                                   
+------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=23561.99..23563.16 rows=10 width=41) (actual time=62.801..65.340 rows=10 loops=1)
+   Buffers: shared hit=9485
+   ->  Gather Merge  (cost=23561.99..120925.96 rows=834490 width=41) (actual time=62.798..65.335 rows=10 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=9485
+         ->  Sort  (cost=22561.97..23605.08 rows=417245 width=41) (actual time=59.166..59.167 rows=8 loops=3)
+               Sort Key: score DESC
+               Sort Method: top-N heapsort  Memory: 26kB
+               Buffers: shared hit=9485
+               Worker 0:  Sort Method: top-N heapsort  Memory: 25kB
+               Worker 1:  Sort Method: top-N heapsort  Memory: 25kB
+               ->  Parallel Seq Scan on leaderboard  (cost=0.00..13545.45 rows=417245 width=41) (actual time=0.046..35.438 rows=333333 loops=3)
+                     Buffers: shared hit=9373
+ Planning:
+   Buffers: shared hit=106
+ Planning Time: 0.824 ms
+ Execution Time: 65.452 ms
+(18 rows)
+

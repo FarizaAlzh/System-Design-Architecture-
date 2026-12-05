@@ -1,0 +1,13 @@
+                                                                QUERY PLAN                                                                 
+-------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.28..0.31 rows=1 width=12) (actual time=0.021..0.021 rows=1 loops=1)
+   Buffers: shared hit=3
+   ->  Index Scan using score_rank_score_idx on score_rank  (cost=0.28..32.07 rows=898 width=12) (actual time=0.020..0.020 rows=1 loops=1)
+         Index Cond: (score > 3)
+         Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=73
+ Planning Time: 0.303 ms
+ Execution Time: 0.037 ms
+(9 rows)
+
