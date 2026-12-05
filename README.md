@@ -89,7 +89,8 @@ Client retry and timeout logic is not covered by automatic tests. I checked the 
 
 The storage is chosen with `leaderboard.storage` in `application.yml`:
 - `memory` (default): data in memory, lost after restart.
-- `jdbc`: PostgreSQL.
+- `jdbc`: PostgreSQL, baseline version (SIS #3 "before").
+- `optimized`: PostgreSQL, optimized version with a read replica (SIS #3 "after").
 
 Run with PostgreSQL:
 
@@ -100,19 +101,30 @@ docker compose exec -T postgres psql -U lb -d leaderboard -v rows=1000000 < sql/
 mvn spring-boot:run -Dspring-boot.run.arguments=--leaderboard.storage=jdbc
 ```
 
+Optimized version (after the baseline data is loaded):
+
+```
+docker compose exec -T postgres psql -U lb -d leaderboard < sql/03_optimize.sql
+mvn spring-boot:run -Dspring-boot.run.profiles=optimized
+```
+
 ## Limits of this version
 
 - Players are identified only by `user_id`. A display name is not stored.
 - Idempotency keys are kept in memory, are never deleted and are lost after a restart.
 - In-memory storage uses `synchronized`, so only one change happens at a time.
-- The PostgreSQL version is the baseline for SIS #3: no index on `score`,
-  the rank is a `count(*)` over the whole table, and the update is
-  read-modify-write (two parallel updates of one player can lose points).
+- The baseline PostgreSQL version has no index on `score`, the rank is a `count(*)`
+  over the whole table, and the update is read-modify-write (two parallel updates
+  of one player can lose points). The optimized version fixes this.
+- In the optimized version, the rank of players outside the top 10 000 can be
+  up to 5 seconds old, and reads from the replica can be slightly behind writes.
 
 ## SIS #3: database tuning
 
 Baseline results (1M players, PostgreSQL 16 in Docker, k6 on the same Mac)
-are in `docs/sis3/01-baseline/`.
+are in `docs/sis3/01-baseline/`. The changes are described in
+`docs/sis3/02-optimizations.md`, the before/after results and
+the explanation of every gain are in `docs/sis3/03-report.md`.
 
 ## Speed test results
 
@@ -142,3 +154,25 @@ Protobuf is smaller. The size is only the message body. Headers are not included
 - gRPC messages are smaller than JSON messages
 - Measuring is not simple. The way you measure changes the result
 - A retry is only safe when the same request has the same key
+
+## SIS #4: scale-out and resilience
+
+- Report: `docs/sis4/REPORT.md`
+- Failure tests: `docs/sis4/failure-tests.md` (not run yet)
+- Write path: `POST /v1/scores` goes to Kafka and returns `202` (profile `optimized`, `leaderboard.async-writes: true`)
+- Start order: `scripts/run-all.sh`, then the load tests from the report
+
+### Result
+
+The target of 5 000 writes/s was not reached on this laptop (8 cores, everything in one Docker and kind setup).
+
+| Test | Result |
+|---|---|
+| 5 000 writes/s, 1 min | 33.9 requests/s, 91.7% failed, p99 about 60 s (k6 timeout) |
+| 500 writes/s, 1 min (2 runs) | 61 to 86 requests/s, 70 to 76% failed, p99 31 to 36 s |
+| 200 writes/s, 1 min | timeouts from the start, summary not saved |
+| Kafka alone (`acks=all`) | 682 records/s, average 457 ms, p99 617 ms |
+
+Main bottleneck: the HTTP request waits for the Kafka ack (`.get(2, SECONDS)`), and the brokers answer slowly on this laptop. Request threads stay busy, so the health probes time out and the pods restart. The HPA did scale from 2 to 5 pods, but new pods could not start for a while because of memory requests.
+
+Not done yet: send to Kafka without waiting for the ack, and move the actuator probes to port 9090. Details and numbers are in `docs/sis4/REPORT.md`.

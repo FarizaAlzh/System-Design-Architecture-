@@ -35,7 +35,7 @@ export default function () {
         tags: { op: 'write' },
     });
 
-    if (res.status !== 200) {
+    if (res.status !== 200 && res.status !== 202) {
         writeErrors.add(1, { status: String(res.status) });
     }
 }

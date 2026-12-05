@@ -7,6 +7,9 @@ import com.example.leaderboard.dto.UserScoreResponse;
 import com.example.leaderboard.exception.UserNotFoundException;
 import com.example.leaderboard.service.LeaderboardService;
 import com.example.leaderboard.service.UserScore;
+import com.example.leaderboard.service.ScorePublisher;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -21,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/v1")
@@ -28,13 +32,19 @@ public class LeaderboardController {
     private static final int MAX_LIMIT = 100;
 
     private final LeaderboardService leaderboardService;
+    private final ObjectProvider<ScorePublisher> publisher;
+    private final boolean asyncWrites;
 
-    public LeaderboardController(LeaderboardService leaderboardService) {
+    public LeaderboardController(LeaderboardService leaderboardService,
+                                 ObjectProvider<ScorePublisher> publisher,
+                                 @Value("${leaderboard.async-writes:false}") boolean asyncWrites) {
         this.leaderboardService = leaderboardService;
+        this.publisher = publisher;
+        this.asyncWrites = asyncWrites;
     }
 
     @PostMapping("/scores")
-    public ResponseEntity<UserScoreResponse> updateScore(
+    public ResponseEntity<?> updateScore(
             @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
             @RequestBody ScoreUpdateRequest request
     ) {
@@ -52,6 +62,11 @@ public class LeaderboardController {
 
         if (request.points() <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "points must be positive");
+        }
+
+        if (asyncWrites) {
+            publisher.getObject().publish(idempotencyKey, request.userId(), request.points());
+            return ResponseEntity.accepted().body(Map.of("status", "accepted", "event_id", idempotencyKey));
         }
 
         UserScore userScore = leaderboardService.updateScore(request.userId(), request.points(), idempotencyKey);

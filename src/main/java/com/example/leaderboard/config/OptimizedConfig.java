@@ -4,7 +4,12 @@ import com.example.leaderboard.service.LeaderboardService;
 import com.example.leaderboard.service.OptimizedJdbcLeaderboardService;
 import com.example.leaderboard.service.ScoreRankRefresher;
 import com.example.leaderboard.service.ScoreWriteBatcher;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zaxxer.hikari.HikariDataSource;
+import io.github.resilience4j.bulkhead.Bulkhead;
+import io.github.resilience4j.bulkhead.BulkheadConfig;
+import io.github.resilience4j.circuitbreaker.CircuitBreaker;
+import io.github.resilience4j.circuitbreaker.CircuitBreakerConfig;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -14,11 +19,14 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.Profile;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
-// Profile "optimized": two connection pools (primary and read replica)
-// and a background refresh of the score_rank view.
+import java.time.Duration;
+
+// Profile "optimized": two connection pools (primary and read replica),
+// Redis cache, circuit breaker and bulkhead for reads, and the score_rank refresh.
 @Configuration
 @Profile("optimized")
 @EnableScheduling
@@ -52,6 +60,23 @@ public class OptimizedConfig {
         return properties.initializeDataSourceBuilder().type(HikariDataSource.class).build();
     }
 
+    @Bean
+    public CircuitBreaker replicaCircuitBreaker() {
+        return CircuitBreaker.of("replica", CircuitBreakerConfig.custom()
+                .slidingWindowSize(20)
+                .failureRateThreshold(50)
+                .waitDurationInOpenState(Duration.ofSeconds(5))
+                .build());
+    }
+
+    @Bean
+    public Bulkhead replicaBulkhead() {
+        return Bulkhead.of("replica-read", BulkheadConfig.custom()
+                .maxConcurrentCalls(50)
+                .maxWaitDuration(Duration.ZERO)
+                .build());
+    }
+
     @Bean(destroyMethod = "close")
     @ConditionalOnProperty(name = "leaderboard.storage", havingValue = "optimized")
     public ScoreWriteBatcher scoreWriteBatcher(
@@ -66,8 +91,13 @@ public class OptimizedConfig {
     @ConditionalOnProperty(name = "leaderboard.storage", havingValue = "optimized")
     public LeaderboardService optimizedLeaderboardService(
             @Qualifier("replicaDataSource") HikariDataSource replicaDataSource,
-            ScoreWriteBatcher scoreWriteBatcher) {
-        return new OptimizedJdbcLeaderboardService(new JdbcTemplate(replicaDataSource), scoreWriteBatcher);
+            ScoreWriteBatcher scoreWriteBatcher,
+            StringRedisTemplate redis,
+            ObjectMapper mapper,
+            CircuitBreaker replicaCircuitBreaker,
+            Bulkhead replicaBulkhead) {
+        return new OptimizedJdbcLeaderboardService(new JdbcTemplate(replicaDataSource), scoreWriteBatcher,
+                redis, mapper, replicaCircuitBreaker, replicaBulkhead);
     }
 
     @Bean
